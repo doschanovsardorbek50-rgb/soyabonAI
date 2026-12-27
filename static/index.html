@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sayabon AI — Tezkor E-Sug'urta Platformasi (Demo)</title>
+  <style>
+    :root {
+      --primary: #0F4C81;
+      --primary-dark: #0A355C;
+      --primary-soft: #EBF3FA;
+      --accent: #10B981;
+      --accent-dark: #059669;
+      --accent-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #1E74B8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.25);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-demo {
+      background: var(--amber-soft);
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+    .pill-ai {
+      background: var(--accent-soft);
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .pill-user {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #BFDBFE;
+      cursor: pointer;
+    }
+    .pill-user:hover { background: #DCEBFB; }
+
+    /* DESKTOP NAV */
+    .nav-tabs {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover { color: var(--primary); border-color: #CBD5E1; }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .nav-btn.bobur-tab.active {
+      background: #0F766E;
+      border-color: #0F766E;
+    }
+    .count-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .nav-btn:not(.active) .count-badge {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0F4C81 0%, #1565A6 55%, #0F766E 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 14px 36px rgba(15, 76, 129, 0.2);
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.2vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 15px;
+      max-width: 560px;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .agent-mini-cards {
+      display: grid;
+      gap: 10px;
+    }
+    .agent-mini {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .agent-mini:hover { background: rgba(255, 255, 255, 0.2); }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .avatar-malika { background: #DBEAFE; color: #1D4ED8; }
+    .avatar-bobur { background: #CCFBF1; color: #0F766E; }
+    .agent-mini strong { display: block; font-size: 14px; }
+    .agent-mini span { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-teal { background: #0F766E; color: #fff; }
+    .btn-teal:hover:not(:disabled) { background: #115E59; }
+    .btn-white { background: #fff; color: var(--primary-dark); }
+    .btn-white:hover { background: #F1F5F9; }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.25); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+
+    /* STEPPER */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .step-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .step-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+    .step-item.done {
+      border-color: #6EE7B7;
+      background: var(--accent-soft);
+      color: #065F46;
+      font-weight: 600;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .step-item.active .step-num { background: var(--primary); color: #fff; }
+    .step-item.done .step-num { background: var(--accent); color: #fff; }
+
+    /* SECTION HEADERS & CHIPS */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 14px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { margin: 0; font-size: 20px; }
+    .section-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* CATALOG GRID */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .ins-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: 0.15s ease;
+    }
+    .ins-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: #CBD5E1;
+    }
+    .ins-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ins-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .ins-card h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+    .ins-card p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+    .ins-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 9px 10px;
+      background: var(--bg);
+      border-radius: 10px;
+    }
+    .ins-meta strong { display: block; font-size: 13px; color: var(--text); }
+    .ins-meta span { color: var(--muted); }
+
+    /* TWO-COLUMN WORKSPACES */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* CHAT BOX */
+    .chat-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 620px;
+    }
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chat-header-info h3 { margin: 0; font-size: 15px; }
+    .chat-header-info p { margin: 0; font-size: 12px; color: var(--muted); }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.user.bobur-user { background: #0F766E; }
+    .msg.assistant {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+    .msg-meta {
+      font-size: 11px;
+      opacity: 0.72;
+      margin-top: 5px;
+    }
+    .msg-attach {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    .msg.assistant .msg-attach { background: var(--bg); color: var(--muted); }
+    .msg-action { margin-top: 8px; }
+
+    .chat-form {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-preview-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 10px;
+      background: var(--primary-soft);
+      border-radius: 8px;
+      color: var(--primary-dark);
+    }
+    .file-preview-row.show { display: flex; }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .chat-input-row input[type="text"] {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-input-row input[type="text"]:focus { border-color: var(--primary); }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--bg); border-color: var(--primary); }
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .qp {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .qp:hover { color: var(--primary); border-color: var(--primary); }
+
+    /* FORMS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-control {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
+      background: #fff;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    textarea.form-control { min-height: 78px; resize: vertical; }
+
+    /* OFFERS LIST */
+    .offers-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .offer-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .offer-card.best {
+      border-color: var(--accent);
+      background: #F6FFFA;
+    }
+    .offer-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .offer-card.best .offer-badge {
+      background: var(--accent-soft);
+      color: #065F46;
+    }
+    .offer-price {
+      text-align: right;
+    }
+    .offer-price strong {
+      display: block;
+      font-size: 18px;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    /* INFO / RESULT BOXES */
+    .box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .box-info { background: var(--primary-soft); border: 1px solid #BFDBFE; color: #1E3A8A; }
+    .box-success { background: var(--accent-soft); border: 1px solid #A7F3D0; color: #065F46; }
+    .box-warn { background: var(--amber-soft); border: 1px solid #FDE68A; color: #92400E; }
+    .box-danger { background: var(--danger-soft); border: 1px solid #FECACA; color: #991B1B; }
+
+    /* POLICY & CLAIM CARDS */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+    .kv span { color: var(--muted); }
+    .kv:last-child { border-bottom: none; }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status-active, .status-paid_instant { background: var(--accent-soft); color: #065F46; }
+    .status-manual_review { background: var(--amber-soft); color: #92400E; }
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px dashed #CBD5E1;
+      border-radius: 16px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 18px; }
+    .close-btn {
+      border: none;
+      background: var(--bg);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* PAY METHODS */
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pay-option {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      background: #fff;
+    }
+    .pay-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      z-index: 120;
+      background: #0F172A;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      display: none;
+      max-width: 320px;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* MOBILE BOTTOM NAV */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .bottom-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .bottom-btn span.ico { font-size: 18px; }
+    .bottom-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; padding: 22px 18px; }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .chat-card { height: 520px; }
+    }
+    @media (max-width: 640px) {
+      .nav-tabs { display: none; }
+      .bottom-nav { display: grid; }
+      .form-grid { grid-template-columns: 1fr; }
+      .pill-ai { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" data-tab="home">
+        <div class="brand-logo">S</div>
+        <div>
+          <div class="brand-title">Sayabon AI</div>
+          <div class="brand-sub">3–5 daqiqada E-sug'urta va tezkor to'lov</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill pill-demo">DEMO / SINOV</span>
+        <span class="pill pill-ai" id="aiStatusPill">Tekshirilmoqda...</span>
+        <span class="pill pill-user" id="userProfileBtn" title="Profilni o'zgartirish">👤 <span id="headerUserName">Demo Foydalanuvchi</span></span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Asosiy bo'limlar">
+      <button class="nav-btn active" data-tab="home">🏠 Barcha sug'urtalar</button>
+      <button class="nav-btn" data-tab="malika">✨ Malika AI (Sotib olish)</button>
+      <button class="nav-btn bobur-tab" data-tab="bobur">🛡️ Bobur AI (Zarar va to'lov)</button>
+      <button class="nav-btn" data-tab="cabinet">📄 Polislar va arizalar <span class="count-badge" id="cabinetCountBadge">0</span></button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== 1. HOME / CATALOG ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div>
+          <h1>Hujjatbozliksiz sug'urta — 3–5 daqiqada tayyor</h1>
+          <p>
+            Kerakli sug'urtani tanlang, hujjat rasmini yuklang, kompaniya narxlarini solishtiring va
+            QR-kodli E-polisni darhol oling. Baxtsiz hodisa bo'lsa — Bobur AI zararni baholab,
+            karta yoki hamyonga tezkor to'lovni amalga oshiradi.
+          </p>
+          <div class="hero-btns">
+            <button class="btn btn-white" data-tab="malika">✨ Sug'urta olish (Malika AI)</button>
+            <button class="btn btn-glass" data-tab="bobur">🛡️ Hodisa bo'ldi (Bobur AI)</button>
+          </div>
+        </div>
+        <div class="agent-mini-cards">
+          <div class="agent-mini" data-tab="malika">
+            <div class="avatar avatar-malika">M</div>
+            <div>
+              <strong>Malika AI — Sotuv &amp; Rasmiylashtirish</strong>
+              <span>Hujjat OCR · Narx solishtirish · QR E-polis</span>
+            </div>
+          </div>
+          <div class="agent-mini" data-tab="bobur">
+            <div class="avatar avatar-bobur">B</div>
+            <div>
+              <strong>Bobur AI — Zarar &amp; Tezkor to'lov</strong>
+              <span>Polis mosligi · Rasm tahlili · Anti-fraud</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2>O'zbekistonda ommabop sug'urta turlari</h2>
+          <p>10 ta yo'nalish bo'yicha demo tariflar va bir nechta sug'urta kompaniyalaridan solishtirma takliflar</p>
+        </div>
+      </div>
+
+      <div class="chips" id="categoryChips"></div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+
+    <!-- ==================== 2. MALIKA AI ==================== -->
+    <section id="view-malika" class="view">
+      <div class="stepper" id="buyStepper">
+        <div class="step-item active" data-step="1"><span class="step-num">1</span><span>Ma'lumot / OCR</span></div>
+        <div class="step-item" data-step="2"><span class="step-num">2</span><span>Narx tanlash</span></div>
+        <div class="step-item" data-step="3"><span class="step-num">3</span><span>Sandbox to'lov</span></div>
+        <div class="step-item" data-step="4"><span class="step-num">4</span><span>QR E-polis tayyor</span></div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- MALIKA CHAT (isolated) -->
+        <div class="card chat-card">
+          <div class="chat-header">
+            <div class="chat-header-info">
+              <div class="avatar avatar-malika">M</div>
+              <div>
+                <h3>Malika AI — Sotuv agenti</h3>
+                <p>Faqat polis tanlash, hujjat o'qish va rasmiylashtirish</p>
+              </div>
+            </div>
+            <button class="btn btn-danger-outline" id="clearMalikaBtn">Tozalash</button>
+          </div>
+
+          <div class="chat-messages" id="malikaMessages"></div>
+
+          <form class="chat-form" id="malikaChatForm">
+            <div class="quick-prompts">
+              <button type="button" class="qp" data-malika-prompt="OSAGO narxlarini chiqarib ber">OSAGO</button>
+              <button type="button" class="qp" data-malika-prompt="KASKO sug'urtasi kerak">KASKO</button>
+              <button type="button" class="qp" data-malika-prompt="Sayohat sug'urtasi 14 kunga Shengen">Sayohat</button>
+              <button type="button" class="qp" data-malika-prompt="Telefon ekrani uchun sug'urta">Telefon</button>
+              <button type="button" class="qp" data-malika-prompt="Uy-joy suv toshishidan sug'urta">Uy-joy</button>
+            </div>
+            <div class="file-preview-row" id="malikaFilePreview">
+              <span id="malikaFileName"></span>
+              <button type="button" class="btn btn-sm btn-outline" id="malikaFileClear">✕</button>
+            </div>
+            <div class="chat-input-row">
+              <input type="file" id="malikaFileInput" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden />
+              <button type="button" class="icon-btn" id="malikaAttachBtn" title="Pasport, tex-pasport yoki PDF yuklash">📎</button>
+              <input type="text" id="malikaTextInput" placeholder="Sug'urta turini yozing yoki hujjat yuklang..." />
+              <button type="submit" class="btn btn-primary" id="malikaSendBtn">Yuborish</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- QUOTE CALCULATOR & OFFERS -->
+        <div>
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="section-head" style="margin-top: 0;">
+              <div>
+                <h2 style="font-size: 17px;">Tezkor narx hisoblash va solishtirish</h2>
+                <p>Sug'urta turini tanlang — narxlar backend Python qoidalari asosida chiqariladi</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="quoteInsuranceSelect">Sug'urta turi</label>
+              <select id="quoteInsuranceSelect" class="form-control"></select>
+            </div>
+
+            <div id="dynamicQuoteParams" class="form-grid"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              <button type="button" class="btn btn-primary" id="calcQuotesBtn">Narxlarni ko'rish</button>
+              <button type="button" class="btn btn-outline" id="quickUploadOcrBtn">📄 Hujjatdan o'qish (OCR)</button>
+              <input type="file" id="quickOcrFileInput" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden />
+            </div>
+          </div>
+
+          <div id="ocrSummaryBox" style="display:none;"></div>
+
+          <div class="card">
+            <h3 style="margin:0 0 4px; font-size:16px;">Kompaniya takliflari</h3>
+            <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">Barcha tariflar demo rejimi uchun simulyatsiya qilingan.</p>
+            <div id="offersContainer">
+              <div class="empty-state" style="padding:20px;">
+                Chapda Malika AI ga yozing yoki yuqoridan <strong>«Narxlarni ko'rish»</strong> tugmasini bosing.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. BOBUR AI ==================== -->
+    <section id="view-bobur" class="view">
+      <div class="workspace-grid">
+        <!-- BOBUR CHAT (isolated) -->
+        <div class="card chat-card">
+          <div class="chat-header">
+            <div class="chat-header-info">
+              <div class="avatar avatar-bobur">B</div>
+              <div>
+                <h3>Bobur AI — Zarar &amp; To'lov agenti</h3>
+                <p>Faqat hodisa tekshiruvi, rasm baholash va to'lov arizasi</p>
+              </div>
+            </div>
+            <button class="btn btn-danger-outline" id="clearBoburBtn">Tozalash</button>
+          </div>
+
+          <div class="chat-messages" id="boburMessages"></div>
+
+          <form class="chat-form" id="boburChatForm">
+            <div class="quick-prompts">
+              <button type="button" class="qp" data-bobur-prompt="Kichik bamper tirnaldi, qaysi polisim qoplaydi?">Kichik zarar</button>
+              <button type="button" class="qp" data-bobur-prompt="Telefon ekrani sinib qoldi">Telefon sindi</button>
+              <button type="button" class="qp" data-bobur-prompt="Kvartiraga suv toshdi">Uy-joy suv</button>
+            </div>
+            <div class="file-preview-row" id="boburFilePreview">
+              <span id="boburFileName"></span>
+              <button type="button" class="btn btn-sm btn-outline" id="boburFileClear">✕</button>
+            </div>
+            <div class="chat-input-row">
+              <input type="file" id="boburFileInput" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden />
+              <button type="button" class="icon-btn" id="boburAttachBtn" title="Zarar rasmini yuklash">📷</button>
+              <input type="text" id="boburTextInput" placeholder="Hodisani yozing yoki zarar rasmini yuboring..." />
+              <button type="submit" class="btn btn-teal" id="boburSendBtn">Yuborish</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- CLAIM SUBMISSION & INSTANT PAYOUT -->
+        <div>
+          <div class="card" style="margin-bottom: 14px;">
+            <h2 style="margin:0 0 4px; font-size:17px;">Ariza yuborish va tezkor to'lov (Sandbox)</h2>
+            <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">
+              AI faqat zarar rasmini baholaydi; dublikat rasm (SHA-256) va to'lov limiti backend qoidalarida tekshiriladi.
+            </p>
+
+            <form id="claimSubmitForm">
+              <div class="form-group">
+                <label for="claimPolicySelect">Faol polis (avtomatik moslash ham mumkin)</label>
+                <select id="claimPolicySelect" class="form-control">
+                  <option value="">Avtomatik moslab topish</option>
+                </select>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="claimDateInput">Hodisa sanasi</label>
+                  <input type="date" id="claimDateInput" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="claimChannelSelect">To'lov kanali</label>
+                  <select id="claimChannelSelect" class="form-control">
+                    <option value="humo_demo">Humo karta (Demo)</option>
+                    <option value="uzcard_demo">Uzcard karta (Demo)</option>
+                    <option value="click_wallet_demo">Click hamyon (Demo)</option>
+                    <option value="payme_wallet_demo">Payme hamyon (Demo)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="claimTargetInput">Karta yoki hamyon raqami (sinov uchun istalgan)</label>
+                <input type="text" id="claimTargetInput" class="form-control" value="8600 1234 5678 9012" required />
+              </div>
+
+              <div class="form-group">
+                <label for="claimDescInput">Hodisa tavsifi (kamida 5 belgi)</label>
+                <textarea id="claimDescInput" class="form-control" placeholder="Masalan: Kichik avtohalokat, old bamper tirnaldi..." required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="claimFilesInput">Zarar rasmlari yoki hujjatlar (majburiy, 1–5 ta)</label>
+                <input type="file" id="claimFilesInput" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple required />
+              </div>
+
+              <button type="submit" class="btn btn-teal" id="claimSubmitBtn" style="width:100%;">
+                🛡️ Tekshirish va to'lov so'rash
+              </button>
+            </form>
+          </div>
+
+          <div id="claimResultBox" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. CABINET (POLICIES & CLAIMS) ==================== -->
+    <section id="view-cabinet" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Mening polislarim</h2>
+          <p>Xarid qilingan QR-kodli E-polislar va qolgan qoplama limitlari</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="refreshCabinetBtn">↻ Yangilash</button>
+      </div>
+      <div id="policiesGrid" class="items-grid" style="margin-bottom: 24px;"></div>
+
+      <div class="section-head">
+        <div>
+          <h2>Yuborilgan zarar arizalari</h2>
+          <p>Bobur AI tahlili, anti-fraud holati va tezkor to'lov cheklari</p>
+        </div>
+      </div>
+      <div id="claimsGrid" class="items-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Mobil menyu">
+    <button class="bottom-btn active" data-tab="home"><span class="ico">🏠</span><span>Katalog</span></button>
+    <button class="bottom-btn" data-tab="malika"><span class="ico">✨</span><span>Malika AI</span></button>
+    <button class="bottom-btn" data-tab="bobur"><span class="ico">🛡️</span><span>Bobur AI</span></button>
+    <button class="bottom-btn" data-tab="cabinet"><span class="ico">📄</span><span>Polislar</span></button>
+  </nav>
+
+  <!-- ==================== CHECKOUT MODAL ==================== -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Polisni rasmiylashtirish (Demo to'lov)</h3>
+        <button class="close-btn" data-close-modal="checkoutModal">×</button>
+      </div>
+      <div id="checkoutOfferSummary" class="box box-info"></div>
+
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label for="coName">F.I.Sh (Sug'urtalanuvchi)</label>
+          <input type="text" id="coName" class="form-control" required minlength="2" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="coPhone">Telefon raqam</label>
+            <input type="text" id="coPhone" class="form-control" required minlength="7" />
+          </div>
+          <div class="form-group">
+            <label for="coDoc">Hujjat raqami (Pasport / Tex-pasport)</label>
+            <input type="text" id="coDoc" class="form-control" placeholder="AD 1234567" required minlength="4" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="coObject">Sug'urta obyekti (qisqacha)</label>
+          <input type="text" id="coObject" class="form-control" placeholder="Masalan: Chevrolet Cobalt 01 A 777 AA" />
+        </div>
+
+        <label style="font-size:12px;font-weight:600;color:#334155;display:block;margin-bottom:6px;">Sinov to'lov usuli</label>
+        <div class="pay-methods" id="payMethods">
+          <button type="button" class="pay-option selected" data-pay="click_demo">Click (Demo)</button>
+          <button type="button" class="pay-option" data-pay="payme_demo">Payme (Demo)</button>
+          <button type="button" class="pay-option" data-pay="uzum_demo">Uzum (Demo)</button>
+          <button type="button" class="pay-option" data-pay="humo_demo">Humo / Uzcard</button>
+        </div>
+
+        <button type="submit" class="btn btn-accent" id="coSubmitBtn" style="width:100%;">
+          ✅ To'lash (Sinov rejimi) va E-polis olish
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== POLICY SUCCESS MODAL ==================== -->
+  <div class="modal-backdrop" id="successModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🎉 E-polis tayyor!</h3>
+        <button class="close-btn" data-close-modal="successModal">×</button>
+      </div>
+      <div id="successPolicyContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE MODAL ==================== -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Demo foydalanuvchi profili</h3>
+        <button class="close-btn" data-close-modal="profileModal">×</button>
+      </div>
+      <div class="box box-info">
+        Turli mijoz sifatida sinab ko'rish uchun ism va telefon raqamini kiriting.
+      </div>
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="profName">Ism va familiya</label>
+          <input type="text" id="profName" class="form-control" required minlength="2" />
+        </div>
+        <div class="form-group">
+          <label for="profPhone">Telefon</label>
+          <input type="text" id="profPhone" class="form-control" required minlength="7" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Saqlash</button>
+          <button type="button" class="btn btn-outline" id="resetDemoUserBtn">Standart demo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const ICONS = {
+        osago: "🚗",
+        kasko: "🚘",
+        travel: "✈️",
+        accident: "🩺",
+        property: "🏠",
+        medical: "🏥",
+        electronics: "📱",
+        cargo: "🚚",
+        life_credit: "💼",
+        agro: "🌾"
+      };
+
+      const state = {
+        userId: localStorage.getItem("sayabon_user_id") || "demo_user",
+        fullName: localStorage.getItem("sayabon_full_name") || "Demo Foydalanuvchi",
+        phone: localStorage.getItem("sayabon_phone") || "+998901234567",
+        sessionMalika: localStorage.getItem("sayabon_sess_malika") || "malika_main",
+        sessionBobur: localStorage.getItem("sayabon_sess_bobur") || "bobur_main",
+        catalog: [],
+        insurers: [],
+        policies: [],
+        claims: [],
+        selectedCategory: "Hammasi",
+        selectedInsuranceCode: "osago",
+        activeQuotes: [],
+        activeQuoteForCheckout: null,
+        selectedPayMethod: "click_demo",
+        lastExtracted: null,
+        activeTab: "home"
+      };
+
+      function $(id) { return document.getElementById(id); }
+
+      function esc(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatUzs(num) {
+        const n = Math.round(Number(num) || 0);
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      async function apiFetch(url, options = {}) {
+        const res = await fetch(url, options);
+        let data = null;
+        try { data = await res.json(); } catch (_) { data = null; }
+        if (!res.ok) {
+          let errText = `Server xatosi (${res.status})`;
+          if (data && data.detail) {
+            if (typeof data.detail === "string") errText = data.detail;
+            else if (Array.isArray(data.detail)) errText = data.detail.map(x => x.msg || JSON.stringify(x)).join("; ");
+          }
+          throw new Error(errText);
+        }
+        return data;
+      }
+
+      function setBuyStep(stepNum) {
+        document.querySelectorAll("#buyStepper .step-item").forEach(el => {
+          const n = Number(el.dataset.step);
+          el.classList.remove("active", "done");
+          if (n < stepNum) el.classList.add("done");
+          else if (n === stepNum) el.classList.add("active");
+        });
+      }
+
+      function updateHeaderUser() {
+        $("headerUserName").textContent = state.fullName;
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        const target = $("view-" + tab);
+        if (target) target.classList.add("active");
+
+        document.querySelectorAll(".nav-btn, .bottom-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (tab === "malika") loadAgentHistory("malika");
+        if (tab === "bobur") {
+          loadAgentHistory("bobur");
+          loadPolicies();
+        }
+        if (tab === "cabinet") {
+          loadPolicies();
+          loadClaims();
+        }
+      }
+
+      function openModal(id) { $(id).classList.add("open"); }
+      function closeModal(id) { $(id).classList.remove("open"); }
+
+      // ---------- HEALTH ----------
+      async function checkHealth() {
+        const pill = $("aiStatusPill");
+        try {
+          const data = await apiFetch("/health");
+          if (data.gemini_configured) {
+            pill.textContent = "🟢 Gemini AI faol";
+          } else {
+            pill.textContent = "🟡 Demo AI rejimi";
+            pill.style.background = "#FEF3C7";
+            pill.style.color = "#92400E";
+            pill.style.borderColor = "#FDE68A";
+          }
+        } catch (_) {
+          pill.textContent = "🔴 Offline";
+          pill.style.background = "#FEE2E2";
+          pill.style.color = "#991B1B";
+        }
+      }
+
+      // ---------- CATALOG ----------
+      async function loadCatalog() {
+        const data = await apiFetch("/api/catalog");
+        state.catalog = data.insurances || [];
+        state.insurers = data.insurers || [];
+
+        const cats = ["Hammasi", ...new Set(state.catalog.map(i => i.category))];
+        $("categoryChips").innerHTML = cats.map(c =>
+          `<button type="button" class="chip ${c === state.selectedCategory ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
+        ).join("");
+
+        $("quoteInsuranceSelect").innerHTML = state.catalog.map(i =>
+          `<option value="${esc(i.code)}">${esc(ICONS[i.code] || "📄")} ${esc(i.name)}</option>`
+        ).join("");
+        $("quoteInsuranceSelect").value = state.selectedInsuranceCode;
+
+        renderCatalogGrid();
+        renderDynamicQuoteParams(state.selectedInsuranceCode);
+      }
+
+      function renderCatalogGrid() {
+        const list = state.selectedCategory === "Hammasi"
+          ? state.catalog
+          : state.catalog.filter(i => i.category === state.selectedCategory);
+
+        $("catalogGrid").innerHTML = list.map(i => `
+          <div class="card ins-card">
+            <div class="ins-top">
+              <div class="ins-icon">${ICONS[i.code] || "🛡️"}</div>
+              <span class="cat-tag">${esc(i.category)}</span>
+            </div>
+            <h3>${esc(i.name)}</h3>
+            <p>${esc(i.description)}</p>
+            <div class="ins-meta">
+              <div><span>Boshlang'ich</span><strong>${esc(formatUzs(i.base_price_uzs))}</strong></div>
+              <div style="text-align:right;"><span>Qoplama limiti</span><strong>${esc(formatUzs(i.default_coverage_uzs))}</strong></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-pick-ins="${esc(i.code)}">Narxlarni ko'rish →</button>
+          </div>
+        `).join("");
+      }
+
+      function renderDynamicQuoteParams(code) {
+        const box = $("dynamicQuoteParams");
+        let html = "";
+        if (code === "osago") {
+          html = `
+            <div class="form-group">
+              <label>Hudud</label>
+              <select class="form-control" data-param="region">
+                <option value="viloyat">Viloyatlar</option>
+                <option value="toshkent">Toshkent sh./vil.</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Haydovchilar soni</label>
+              <select class="form-control" data-param="unlimited_drivers" data-type="bool">
+                <option value="false">Cheklangan (5 tagacha)</option>
+                <option value="true">Cheklanmagan</option>
+              </select>
+            </div>`;
+        } else if (code === "kasko") {
+          html = `
+            <div class="form-group">
+              <label>Avtomobil narxi (so'm)</label>
+              <input class="form-control" type="number" data-param="vehicle_value_uzs" value="150000000" step="10000000" />
+            </div>
+            <div class="form-group">
+              <label>Tarif darajasi</label>
+              <select class="form-control" data-param="tariff_level">
+                <option value="lite">Lite</option>
+                <option value="standart" selected>Standart</option>
+                <option value="full">Full</option>
+              </select>
+            </div>`;
+        } else if (code === "travel") {
+          html = `
+            <div class="form-group">
+              <label>Kunlar soni</label>
+              <input class="form-control" type="number" data-param="days" value="14" min="1" max="180" />
+            </div>
+            <div class="form-group">
+              <label>Hudud</label>
+              <select class="form-control" data-param="zone">
+                <option value="cis">MDH</option>
+                <option value="schengen">Shengen</option>
+                <option value="world" selected>Butun dunyo</option>
+              </select>
+            </div>`;
+        } else if (code === "property") {
+          html = `
+            <div class="form-group">
+              <label>Uy-joy qiymati (so'm)</label>
+              <input class="form-control" type="number" data-param="property_value_uzs" value="100000000" step="10000000" />
+            </div>
+            <div class="form-group">
+              <label>Maydoni (kv.m)</label>
+              <input class="form-control" type="number" data-param="area_sqm" value="65" min="20" max="2000" />
+            </div>`;
+        } else if (code === "electronics") {
+          html = `
+            <div class="form-group">
+              <label>Qurilma narxi (so'm)</label>
+              <input class="form-control" type="number" data-param="device_price_uzs" value="8000000" step="500000" />
+            </div>
+            <div class="form-group">
+              <label>Qurilma turi</label>
+              <select class="form-control" data-param="device_type">
+                <option value="phone">Smartfon</option>
+                <option value="laptop">Noutbuk</option>
+                <option value="tablet">Planshet</option>
+              </select>
+            </div>`;
+        } else if (code === "medical") {
+          html = `
+            <div class="form-group">
+              <label>Reja</label>
+              <select class="form-control" data-param="plan">
+                <option value="basic">Basic</option>
+                <option value="standard" selected>Standard</option>
+                <option value="family">Family</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>A'zolar soni</label>
+              <input class="form-control" type="number" data-param="members" value="1" min="1" max="10" />
+            </div>`;
+        } else if (code === "accident") {
+          html = `
+            <div class="form-group">
+              <label>Qoplama summasi (so'm)</label>
+              <input class="form-control" type="number" data-param="coverage_uzs" value="30000000" step="5000000" />
+            </div>
+            <div class="form-group">
+              <label>Sport xavfi</label>
+              <select class="form-control" data-param="include_sport" data-type="bool">
+                <option value="false">Yo'q</option>
+                <option value="true">Ha (+sport)</option>
+              </select>
+            </div>`;
+        } else if (code === "cargo") {
+          html = `
+            <div class="form-group">
+              <label>Yuk qiymati (so'm)</label>
+              <input class="form-control" type="number" data-param="cargo_value_uzs" value="200000000" step="10000000" />
+            </div>
+            <div class="form-group">
+              <label>Yo'nalish</label>
+              <select class="form-control" data-param="route">
+                <option value="local">Ichki</option>
+                <option value="international">Xalqaro</option>
+              </select>
+            </div>`;
+        } else if (code === "life_credit") {
+          html = `
+            <div class="form-group">
+              <label>Kredit summasi (so'm)</label>
+              <input class="form-control" type="number" data-param="loan_amount_uzs" value="100000000" step="10000000" />
+            </div>
+            <div class="form-group">
+              <label>Muddati (oy)</label>
+              <input class="form-control" type="number" data-param="term_months" value="12" min="3" max="120" />
+            </div>`;
+        } else if (code === "agro") {
+          html = `
+            <div class="form-group">
+              <label>Aktiv qiymati (so'm)</label>
+              <input class="form-control" type="number" data-param="asset_value_uzs" value="80000000" step="5000000" />
+            </div>
+            <div class="form-group">
+              <label>Turi</label>
+              <select class="form-control" data-param="asset_type">
+                <option value="livestock">Chorva</option>
+                <option value="crop">Hosil / ekin</option>
+              </select>
+            </div>`;
+        }
+        box.innerHTML = html;
+      }
+
+      function readDynamicParams() {
+        const params = {};
+        document.querySelectorAll("#dynamicQuoteParams [data-param]").forEach(el => {
+          const key = el.dataset.param;
+          if (el.dataset.type === "bool") params[key] = el.value === "true";
+          else if (el.type === "number") params[key] = Number(el.value) || 0;
+          else params[key] = el.value;
+        });
+        return params;
+      }
+
+      // ---------- QUOTES & OCR ----------
+      async function fetchQuotes(code, params = {}) {
+        const btn = $("calcQuotesBtn");
+        btn.disabled = true;
+        btn.textContent = "Hisoblanmoqda...";
+        try {
+          const data = await apiFetch("/api/quotes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: state.userId, insurance_code: code, params })
+          });
+          state.activeQuotes = data.offers || [];
+          renderOffers(state.activeQuotes);
+          setBuyStep(2);
+          showToast(`${state.activeQuotes.length} ta kompaniya taklifi tayyor!`);
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Narxlarni ko'rish";
+        }
+      }
+
+      function renderOffers(offers) {
+        const box = $("offersContainer");
+        if (!offers.length) {
+          box.innerHTML = `<div class="empty-state" style="padding:20px;">Hozircha takliflar yo'q.</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="offers-list">${offers.map((o, idx) => `
+          <div class="offer-card ${idx === 0 ? "best" : ""}">
+            <div>
+              <span class="offer-badge">${idx === 0 ? "Eng arzon · " : ""}${esc(o.badge)}</span>
+              <div style="font-weight:700; font-size:15px;">${esc(o.insurer_name)}</div>
+              <div style="font-size:12px; color:var(--muted);">
+                ${esc(o.insurance_name)} · ⭐ ${esc(o.rating)} · ~${esc(o.payout_speed_min)} daq to'lov
+              </div>
+              <div style="font-size:12px; color:#334155; margin-top:3px;">
+                Qoplama: <strong>${esc(o.coverage_formatted)}</strong> · Muddat: ${esc(o.validity_days)} kun
+              </div>
+            </div>
+            <div class="offer-price">
+              <strong>${esc(o.price_formatted)}</strong>
+              <button type="button" class="btn ${idx === 0 ? "btn-accent" : "btn-primary"} btn-sm" data-quote-idx="${idx}">
+                Tanlash va to'lash
+              </button>
+            </div>
+          </div>`).join("")}</div>`;
+      }
+
+      function renderOcrSummary(extracted) {
+        const box = $("ocrSummaryBox");
+        if (!extracted) {
+          box.style.display = "none";
+          return;
+        }
+        state.lastExtracted = extracted;
+        box.style.display = "block";
+        box.innerHTML = `
+          <div class="box box-success">
+            <strong>📄 Hujjatdan ajratilgan ma'lumot (${esc(extracted.mode === "gemini_vision" ? "Gemini Vision" : "Demo OCR")}):</strong><br/>
+            <span>${esc(extracted.summary_uz || "")}</span>
+            <div style="margin-top:6px; font-size:12px;">
+              ${extracted.full_name ? `F.I.Sh: <strong>${esc(extracted.full_name)}</strong> · ` : ""}
+              ${extracted.document_number ? `Hujjat: <strong>${esc(extracted.document_number)}</strong> · ` : ""}
+              ${extracted.plate_number ? `Raqam: <strong>${esc(extracted.plate_number)}</strong>` : ""}
+            </div>
+          </div>`;
+      }
+
+      // ---------- AGENT CHATS (STRICTLY SEPARATED) ----------
+      function getAgentEls(role) {
+        return role === "malika"
+          ? { container: $("malikaMessages"), session: state.sessionMalika }
+          : { container: $("boburMessages"), session: state.sessionBobur };
+      }
+
+      function renderMessageBubble(role, msg) {
+        const div = document.createElement("div");
+        const isUser = msg.sender === "user";
+        div.className = `msg ${isUser ? "user" : "assistant"} ${isUser && role === "bobur" ? "bobur-user" : ""}`;
+
+        let html = "";
+        if (msg.attachment_name) {
+          html += `<div class="msg-attach">📎 ${esc(msg.attachment_name)}</div>`;
+        }
+        html += `<div>${esc(msg.message)}</div>`;
+
+        if (msg.redirect_to === "bobur") {
+          html += `<div class="msg-action"><button type="button" class="btn btn-teal btn-sm" data-tab="bobur">🛡️ Bobur AI ga o'tish</button></div>`;
+        } else if (msg.redirect_to === "malika") {
+          html += `<div class="msg-action"><button type="button" class="btn btn-primary btn-sm" data-tab="malika">✨ Malika AI ga o'tish</button></div>`;
+        }
+
+        const timeLabel = msg.created_at ? msg.created_at.slice(11, 16) : "";
+        html += `<div class="msg-meta">${isUser ? "Siz" : (role === "malika" ? "Malika AI" : "Bobur AI")}${timeLabel ? " · " + esc(timeLabel) : ""}</div>`;
+        div.innerHTML = html;
+        return div;
+      }
+
+      async function loadAgentHistory(role) {
+        const { container, session } = getAgentEls(role);
+        try {
+          const data = await apiFetch(`/api/chat/${role}/history?user_id=${encodeURIComponent(state.userId)}&session_id=${encodeURIComponent(session)}&limit=40`);
+          container.innerHTML = "";
+          const msgs = data.messages || [];
+          if (!msgs.length) {
+            const greeting = role === "malika"
+              ? "Salom! Men Malika AI. Qaysi sug'urta turi kerakligini yozing yoki hujjat rasmini yuklang — sizga eng yaxshi kompaniya narxlarini chiqarib, 3–5 daqiqada QR-kodli E-polis tayyorlab beraman."
+              : "Salom! Men Bobur AI. Baxtsiz hodisa yuz berdimi? Hodisa tavsifini yozing va zarar rasmini yuboring — faol polisingizga mosligini tekshirib, to'lov jarayonini boshlab beraman.";
+            container.appendChild(renderMessageBubble(role, { sender: "assistant", message: greeting }));
+          } else {
+            msgs.forEach(m => container.appendChild(renderMessageBubble(role, m)));
+          }
+          container.scrollTop = container.scrollHeight;
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function sendMalikaMessage(e) {
+        e.preventDefault();
+        const text = $("malikaTextInput").value.trim();
+        const file = $("malikaFileInput").files[0] || null;
+        if (!text && !file) {
+          showToast("Xabar yozing yoki hujjat faylini tanlang.");
+          return;
+        }
+
+        const btn = $("malikaSendBtn");
+        btn.disabled = true;
+        btn.textContent = "...";
+
+        const fd = new FormData();
+        fd.append("user_id", state.userId);
+        fd.append("session_id", state.sessionMalika);
+        fd.append("message", text);
+        if (file) fd.append("file", file);
+
+        try {
+          $("malikaMessages").appendChild(renderMessageBubble("malika", {
+            sender: "user",
+            message: text || `Hujjat yuklandi: ${file.name}`,
+            attachment_name: file ? file.name : null
+          }));
+          $("malikaMessages").scrollTop = $("malikaMessages").scrollHeight;
+          $("malikaTextInput").value = "";
+          clearSelectedFile("malika");
+
+          const data = await apiFetch("/api/chat/malika", { method: "POST", body: fd });
+          $("malikaMessages").appendChild(renderMessageBubble("malika", {
+            sender: "assistant",
+            message: data.reply,
+            redirect_to: data.redirect_to
+          }));
+          $("malikaMessages").scrollTop = $("malikaMessages").scrollHeight;
+
+          if (data.extracted) renderOcrSummary(data.extracted);
+          if (data.suggested_insurance_code) {
+            state.selectedInsuranceCode = data.suggested_insurance_code;
+            $("quoteInsuranceSelect").value = data.suggested_insurance_code;
+            renderDynamicQuoteParams(data.suggested_insurance_code);
+          }
+          if (Array.isArray(data.quotes) && data.quotes.length) {
+            state.activeQuotes = data.quotes;
+            renderOffers(data.quotes);
+            setBuyStep(2);
+          }
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Yuborish";
+        }
+      }
+
+      async function sendBoburMessage(e) {
+        e.preventDefault();
+        const text = $("boburTextInput").value.trim();
+        const file = $("boburFileInput").files[0] || null;
+        if (!text && !file) {
+          showToast("Hodisa haqida yozing yoki zarar rasmini tanlang.");
+          return;
+        }
+
+        const btn = $("boburSendBtn");
+        btn.disabled = true;
+        btn.textContent = "...";
+
+        const fd = new FormData();
+        fd.append("user_id", state.userId);
+        fd.append("session_id", state.sessionBobur);
+        fd.append("message", text);
+        const polVal = $("claimPolicySelect").value;
+        if (polVal) fd.append("policy_id", polVal);
+        if (file) fd.append("file", file);
+
+        try {
+          $("boburMessages").appendChild(renderMessageBubble("bobur", {
+            sender: "user",
+            message: text || `Zarar rasmi yuklandi: ${file.name}`,
+            attachment_name: file ? file.name : null
+          }));
+          $("boburMessages").scrollTop = $("boburMessages").scrollHeight;
+          $("boburTextInput").value = "";
+          clearSelectedFile("bobur");
+
+          const data = await apiFetch("/api/chat/bobur", { method: "POST", body: fd });
+          $("boburMessages").appendChild(renderMessageBubble("bobur", {
+            sender: "assistant",
+            message: data.reply,
+            redirect_to: data.redirect_to
+          }));
+          $("boburMessages").scrollTop = $("boburMessages").scrollHeight;
+
+          if (data.matched_policy && data.matched_policy.id) {
+            $("claimPolicySelect").value = data.matched_policy.id;
+          }
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Yuborish";
+        }
+      }
+
+      function clearSelectedFile(role) {
+        $(`${role}FileInput`).value = "";
+        $(`${role}FileName`).textContent = "";
+        $(`${role}FilePreview`).classList.remove("show");
+      }
+
+      // ---------- CHECKOUT ----------
+      function openCheckout(quote) {
+        state.activeQuoteForCheckout = quote;
+        setBuyStep(3);
+        $("checkoutOfferSummary").innerHTML = `
+          <strong>${esc(quote.insurance_name)}</strong><br/>
+          Kompaniya: <strong>${esc(quote.insurer_name)}</strong><br/>
+          To'lov summasi: <strong>${esc(quote.price_formatted)}</strong> · Qoplama: <strong>${esc(quote.coverage_formatted)}</strong>`;
+
+        $("coName").value = (state.lastExtracted && state.lastExtracted.full_name && !state.lastExtracted.full_name.includes("Demo Mijoz"))
+          ? state.lastExtracted.full_name
+          : state.fullName;
+        $("coPhone").value = state.phone;
+        $("coDoc").value = (state.lastExtracted && state.lastExtracted.document_number) ? state.lastExtracted.document_number : "";
+        $("coObject").value = (state.lastExtracted && (state.lastExtracted.vehicle_model || state.lastExtracted.plate_number))
+          ? `${state.lastExtracted.vehicle_model || ""} ${state.lastExtracted.plate_number || ""}`.trim()
+          : "";
+        openModal("checkoutModal");
+      }
+
+      async function submitCheckout(e) {
+        e.preventDefault();
+        if (!state.activeQuoteForCheckout) return;
+
+        const btn = $("coSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "Polis rasmiylashtirilmoqda...";
+
+        try {
+          const data = await apiFetch("/api/policies/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: state.userId,
+              quote_id: state.activeQuoteForCheckout.quote_id,
+              holder_name: $("coName").value.trim(),
+              holder_phone: $("coPhone").value.trim(),
+              document_number: $("coDoc").value.trim(),
+              object_summary: $("coObject").value.trim() || state.activeQuoteForCheckout.insurance_name,
+              payment_method: state.selectedPayMethod
+            })
+          });
+
+          closeModal("checkoutModal");
+          setBuyStep(4);
+          const p = data.policy;
+          $("successPolicyContent").innerHTML = `
+            <div class="box box-success">${esc(data.message)}</div>
+            <div class="card" style="padding:14px; margin-bottom:14px;">
+              <div class="kv"><span>Polis raqami</span><strong>${esc(p.policy_number)}</strong></div>
+              <div class="kv"><span>Sug'urta turi</span><strong>${esc(p.insurance_name)}</strong></div>
+              <div class="kv"><span>Kompaniya</span><strong>${esc(p.insurer_name)}</strong></div>
+              <div class="kv"><span>Muddati</span><strong>${esc(p.start_date)} — ${esc(p.end_date)}</strong></div>
+              <div class="kv"><span>To'landi (Sandbox)</span><strong>${esc(p.price_formatted)}</strong></div>
+              <div class="kv"><span>Qoplama limiti</span><strong>${esc(p.coverage_formatted)}</strong></div>
+              <div class="kv"><span>To'lov cheki</span><strong>${esc(p.payment_txn_id)}</strong></div>
+            </div>
+            <div style="display:grid; gap:8px;">
+              <a href="${esc(p.pdf_download_url)}" target="_blank" class="btn btn-primary">📥 QR-kodli PDF polisni yuklab olish</a>
+              <a href="${esc(p.verify_url)}" target="_blank" class="btn btn-outline">🔍 QR tekshiruv sahifasini ochish</a>
+              <button type="button" class="btn btn-teal" data-close-modal="successModal" data-tab="cabinet">📄 Polislarim bo'limiga o'tish</button>
+            </div>`;
+          openModal("successModal");
+          await loadPolicies();
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✅ To'lash (Sinov rejimi) va E-polis olish";
+        }
+      }
+
+      // ---------- POLICIES & CLAIMS ----------
+      async function loadPolicies() {
+        try {
+          const data = await apiFetch(`/api/policies?user_id=${encodeURIComponent(state.userId)}`);
+          state.policies = data.policies || [];
+          $("cabinetCountBadge").textContent = String(state.policies.length);
+
+          // Update Bobur claim policy selector
+          const sel = $("claimPolicySelect");
+          const prev = sel.value;
+          sel.innerHTML = `<option value="">Avtomatik moslab topish</option>` +
+            state.policies.map(p =>
+              `<option value="${esc(p.id)}">${esc(p.policy_number)} — ${esc(p.insurance_name)} (${esc(p.remaining_coverage_formatted)})</option>`
+            ).join("");
+          if (prev && state.policies.some(p => p.id === prev)) sel.value = prev;
+
+          const grid = $("policiesGrid");
+          if (!state.policies.length) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+              Sizda hali polislar yo'q. <strong>Malika AI</strong> orqali 3–5 daqiqada birinchi E-polisni oling!
+              <div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" data-tab="malika">✨ Sug'urta olish</button></div>
+            </div>`;
+            return;
+          }
+          grid.innerHTML = state.policies.map(p => `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong>${esc(p.policy_number)}</strong>
+                <span class="status-badge status-active">${esc(p.status === "active" ? "FAOL" : p.status)}</span>
+              </div>
+              <div style="font-weight:700; font-size:15px; margin-bottom:2px;">${esc(ICONS[p.insurance_code] || "📄")} ${esc(p.insurance_name)}</div>
+              <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">${esc(p.insurer_name)} · ${esc(p.object_summary)}</div>
+              <div class="kv"><span>Amal qilish</span><strong>${esc(p.start_date)} — ${esc(p.end_date)}</strong></div>
+              <div class="kv"><span>Qoplama limiti</span><strong>${esc(p.coverage_formatted)}</strong></div>
+              <div class="kv"><span>Qolgan limit</span><strong style="color:var(--accent-dark);">${esc(p.remaining_coverage_formatted)}</strong></div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:12px;">
+                <a class="btn btn-primary btn-sm" href="${esc(p.pdf_download_url)}" target="_blank">📥 PDF</a>
+                <a class="btn btn-outline btn-sm" href="${esc(p.verify_url)}" target="_blank">🔍 QR</a>
+                <button type="button" class="btn btn-teal btn-sm" data-claim-policy="${esc(p.id)}">🛡️ Zarar bildirish</button>
+              </div>
+            </div>`).join("");
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function loadClaims() {
+        try {
+          const data = await apiFetch(`/api/claims?user_id=${encodeURIComponent(state.userId)}`);
+          state.claims = data.claims || [];
+          const grid = $("claimsGrid");
+          if (!state.claims.length) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Hozircha zarar arizalari yo'q.</div>`;
+            return;
+          }
+          grid.innerHTML = state.claims.map(c => {
+            const paid = c.status === "paid_instant";
+            return `
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                  <strong>${esc(c.claim_number)}</strong>
+                  <span class="status-badge ${paid ? "status-paid_instant" : "status-manual_review"}">
+                    ${paid ? "TEZKOR TO'LANDI" : "MUTAXASSIS KO'RUVI"}
+                  </span>
+                </div>
+                <div style="font-size:13px; font-weight:600;">${esc(c.damage_type)}</div>
+                <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Polis: ${esc(c.policy_number)} · Sana: ${esc(c.incident_date)}</div>
+                <div class="kv"><span>Taxminiy zarar</span><strong>${esc(c.estimated_amount_formatted)}</strong></div>
+                <div class="kv"><span>Tasdiqlangan</span><strong>${esc(c.approved_amount_formatted)}</strong></div>
+                <div class="kv"><span>Ishonchlilik</span><strong>${Math.round((Number(c.confidence) || 0) * 100)}%</strong></div>
+                ${c.payout_txn_id ? `<div class="kv"><span>To'lov cheki</span><strong>${esc(c.payout_txn_id)}</strong></div>` : ""}
+                <div style="font-size:12px; color:#334155; margin-top:8px; background:var(--bg); padding:8px; border-radius:8px;">
+                  ${esc(c.decision_reason)}
+                </div>
+              </div>`;
+          }).join("");
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      async function submitClaim(e) {
+        e.preventDefault();
+        const files = $("claimFilesInput").files;
+        if (!files || !files.length) {
+          showToast("Kamida bitta zarar rasmini yuklang.");
+          return;
+        }
+        const desc = $("claimDescInput").value.trim();
+        if (desc.length < 5) {
+          showToast("Hodisa tavsifi kamida 5 ta belgi bo'lishi kerak.");
+          return;
+        }
+
+        const btn = $("claimSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "Tekshirilmoqda...";
+
+        const fd = new FormData();
+        fd.append("user_id", state.userId);
+        if ($("claimPolicySelect").value) fd.append("policy_id", $("claimPolicySelect").value);
+        fd.append("incident_date", $("claimDateInput").value);
+        fd.append("description", desc);
+        fd.append("payout_target", $("claimTargetInput").value.trim());
+        fd.append("payout_channel", $("claimChannelSelect").value);
+        for (const f of files) fd.append("files", f);
+
+        try {
+          const data = await apiFetch("/api/claims/submit", { method: "POST", body: fd });
+          const paid = data.status === "paid_instant";
+          const resBox = $("claimResultBox");
+          resBox.style.display = "block";
+          resBox.innerHTML = `
+            <div class="card">
+              <div class="box ${paid ? "box-success" : "box-warn"}">
+                <strong>${paid ? "✅ Tezkor to'lov bajarildi (Demo)!" : "🕵️ Mutaxassis tekshiruviga yuborildi"}</strong><br/>
+                ${esc(data.decision_reason)}
+              </div>
+              <div class="kv"><span>Ariza raqami</span><strong>${esc(data.claim_number)}</strong></div>
+              <div class="kv"><span>Polis</span><strong>${esc(data.policy_number)}</strong></div>
+              <div class="kv"><span>Baholangan zarar</span><strong>${esc(data.estimated_amount_formatted)}</strong></div>
+              <div class="kv"><span>To'langan summa</span><strong>${esc(data.approved_amount_formatted)}</strong></div>
+              <div class="kv"><span>Karta / hamyon</span><strong>${esc(data.payout_target_masked)}</strong></div>
+              ${data.payout_txn_id ? `<div class="kv"><span>To'lov cheki</span><strong>${esc(data.payout_txn_id)}</strong></div>` : ""}
+              ${(data.fraud_flags && data.fraud_flags.length) ? `<div class="box box-danger" style="margin-top:8px;">Anti-fraud belgilari: ${esc(data.fraud_flags.join(", "))}</div>` : ""}
+            </div>`;
+          showToast(paid ? "Tezkor to'lov simulyatsiyasi bajarildi!" : "Ariza mutaxassis ko'ruviga o'tkazildi.");
+          await loadPolicies();
+          await loadClaims();
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🛡️ Tekshirish va to'lov so'rash";
+        }
+      }
+
+      // ---------- EVENT DELEGATION ----------
+      document.addEventListener("click", (e) => {
+        const tabEl = e.target.closest("[data-tab]");
+        if (tabEl) {
+          const closeId = tabEl.dataset.closeModal;
+          if (closeId) closeModal(closeId);
+          switchTab(tabEl.dataset.tab);
+          return;
+        }
+        const closeEl = e.target.closest("[data-close-modal]");
+        if (closeEl) {
+          closeModal(closeEl.dataset.closeModal);
+          return;
+        }
+        const catBtn = e.target.closest("[data-cat]");
+        if (catBtn) {
+          state.selectedCategory = catBtn.dataset.cat;
+          document.querySelectorAll("#categoryChips .chip").forEach(c => c.classList.toggle("active", c === catBtn));
+          renderCatalogGrid();
+          return;
+        }
+        const pickIns = e.target.closest("[data-pick-ins]");
+        if (pickIns) {
+          const code = pickIns.dataset.pickIns;
+          state.selectedInsuranceCode = code;
+          $("quoteInsuranceSelect").value = code;
+          renderDynamicQuoteParams(code);
+          switchTab("malika");
+          fetchQuotes(code, readDynamicParams());
+          return;
+        }
+        const quoteBtn = e.target.closest("[data-quote-idx]");
+        if (quoteBtn) {
+          const offer = state.activeQuotes[Number(quoteBtn.dataset.quoteIdx)];
+          if (offer) openCheckout(offer);
+          return;
+        }
+        const malikaQp = e.target.closest("[data-malika-prompt]");
+        if (malikaQp) {
+          $("malikaTextInput").value = malikaQp.dataset.malikaPrompt;
+          $("malikaChatForm").requestSubmit();
+          return;
+        }
+        const boburQp = e.target.closest("[data-bobur-prompt]");
+        if (boburQp) {
+          $("boburTextInput").value = boburQp.dataset.boburPrompt;
+          $("boburChatForm").requestSubmit();
+          return;
+        }
+        const payOpt = e.target.closest("[data-pay]");
+        if (payOpt) {
+          state.selectedPayMethod = payOpt.dataset.pay;
+          document.querySelectorAll("#payMethods .pay-option").forEach(b => b.classList.toggle("selected", b === payOpt));
+          return;
+        }
+        const claimPol = e.target.closest("[data-claim-policy]");
+        if (claimPol) {
+          switchTab("bobur");
+          setTimeout(() => { $("claimPolicySelect").value = claimPol.dataset.claimPolicy; }, 120);
+        }
+      });
+
+      // Modal backdrop click close
+      document.querySelectorAll(".modal-backdrop").forEach(bg => {
+        bg.addEventListener("click", (e) => {
+          if (e.target === bg) bg.classList.remove("open");
+        });
+      });
+
+      // Specific listeners
+      $("quoteInsuranceSelect").addEventListener("change", (e) => {
+        state.selectedInsuranceCode = e.target.value;
+        renderDynamicQuoteParams(e.target.value);
+      });
+      $("calcQuotesBtn").addEventListener("click", () => {
+        fetchQuotes($("quoteInsuranceSelect").value, readDynamicParams());
+      });
+
+      $("quickUploadOcrBtn").addEventListener("click", () => $("quickOcrFileInput").click());
+      $("quickOcrFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("insurance_code", $("quoteInsuranceSelect").value);
+        try {
+          showToast("Hujjat tahlil qilinmoqda...");
+          const data = await apiFetch("/api/upload/extract", { method: "POST", body: fd });
+          renderOcrSummary(data.extracted);
+          const code = data.extracted.suggested_insurance_code || $("quoteInsuranceSelect").value;
+          $("quoteInsuranceSelect").value = code;
+          renderDynamicQuoteParams(code);
+          fetchQuotes(code, readDynamicParams());
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      $("malikaAttachBtn").addEventListener("click", () => $("malikaFileInput").click());
+      $("malikaFileInput").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (f) {
+          $("malikaFileName").textContent = "📎 " + f.name;
+          $("malikaFilePreview").classList.add("show");
+        }
+      });
+      $("malikaFileClear").addEventListener("click", () => clearSelectedFile("malika"));
+      $("malikaChatForm").addEventListener("submit", sendMalikaMessage);
+      $("clearMalikaBtn").addEventListener("click", async () => {
+        await apiFetch(`/api/chat/malika/history?user_id=${encodeURIComponent(state.userId)}&session_id=${encodeURIComponent(state.sessionMalika)}`, { method: "DELETE" });
+        loadAgentHistory("malika");
+      });
+
+      $("boburAttachBtn").addEventListener("click", () => $("boburFileInput").click());
+      $("boburFileInput").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (f) {
+          $("boburFileName").textContent = "📷 " + f.name;
+          $("boburFilePreview").classList.add("show");
+        }
+      });
+      $("boburFileClear").addEventListener("click", () => clearSelectedFile("bobur"));
+      $("boburChatForm").addEventListener("submit", sendBoburMessage);
+      $("clearBoburBtn").addEventListener("click", async () => {
+        await apiFetch(`/api/chat/bobur/history?user_id=${encodeURIComponent(state.userId)}&session_id=${encodeURIComponent(state.sessionBobur)}`, { method: "DELETE" });
+        loadAgentHistory("bobur");
+      });
+
+      $("checkoutForm").addEventListener("submit", submitCheckout);
+      $("claimSubmitForm").addEventListener("submit", submitClaim);
+      $("refreshCabinetBtn").addEventListener("click", () => { loadPolicies(); loadClaims(); });
+
+      $("userProfileBtn").addEventListener("click", () => {
+        $("profName").value = state.fullName;
+        $("profPhone").value = state.phone;
+        openModal("profileModal");
+      });
+      $("profileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const data = await apiFetch("/api/auth/demo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              full_name: $("profName").value.trim(),
+              phone: $("profPhone").value.trim()
+            })
+          });
+          state.userId = data.user_id;
+          state.fullName = data.full_name;
+          state.phone = data.phone;
+          localStorage.setItem("sayabon_user_id", state.userId);
+          localStorage.setItem("sayabon_full_name", state.fullName);
+          localStorage.setItem("sayabon_phone", state.phone);
+          updateHeaderUser();
+          closeModal("profileModal");
+          showToast(`Profil yangilandi: ${state.fullName}`);
+          loadPolicies();
+          loadClaims();
+          loadAgentHistory(state.activeTab === "bobur" ? "bobur" : "malika");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+      $("resetDemoUserBtn").addEventListener("click", () => {
+        state.userId = "demo_user";
+        state.fullName = "Demo Foydalanuvchi";
+        state.phone = "+998901234567";
+        localStorage.setItem("sayabon_user_id", state.userId);
+        localStorage.setItem("sayabon_full_name", state.fullName);
+        localStorage.setItem("sayabon_phone", state.phone);
+        updateHeaderUser();
+        closeModal("profileModal");
+        showToast("Standart demo profiliga qaytdi.");
+        loadPolicies();
+        loadClaims();
+      });
+
+      // ---------- INIT ----------
+      (async function init() {
+        updateHeaderUser();
+        $("claimDateInput").value = new Date().toISOString().slice(0, 10);
+        await checkHealth();
+        await loadCatalog();
+        await loadPolicies();
+      })();
+    })();
+  </script>
+</body>
+</html>
